@@ -1,0 +1,6 @@
+[submodule "auto-chess-be"]
+	path = auto-chess-be
+	url = https://github.com/quangcaa/auto-chess-be.git
+[submodule "auto-chess-fe-2"]
+	path = auto-chess-fe-2
+	url = https://github.com/quangcaa/auto-chess-fe-2.git
