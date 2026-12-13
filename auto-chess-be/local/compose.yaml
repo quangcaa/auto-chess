@@ -1,0 +1,50 @@
+name: auto-chess-local
+services:
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_RANDOM_ROOT_PASSWORD: "yes"
+      MYSQL_DATABASE: autochess
+      MYSQL_USER: chess
+      MYSQL_PASSWORD: ${CHESS_DB_PASSWORD:?Run npm start}
+    volumes:
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "MYSQL_PWD=$$MYSQL_PASSWORD mysql -h 127.0.0.1 -u chess autochess -e 'SELECT 1'"]
+      interval: 3s
+      timeout: 5s
+      retries: 30
+      start_period: 15s
+
+  app:
+    build:
+      context: ../..
+      dockerfile: auto-chess-be/local/Dockerfile
+    ports:
+      - "127.0.0.1:3333:3333"
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      PORT: 3333
+      MYSQL_DB_HOST: mysql
+      MYSQL_DB_PORT: 3306
+      MYSQL_DB_DATABASE: autochess
+      MYSQL_DB_USER: chess
+      MYSQL_DB_PASSWORD: ${CHESS_DB_PASSWORD}
+      TRACK_SEEDS: "yes"
+      ACCESS_TOKEN_SECRET: ${CHESS_ACCESS_SECRET:?Run npm start}
+      REFRESH_TOKEN_SECRET: ${CHESS_REFRESH_SECRET:?Run npm start}
+      ACCESS_TOKEN_LIFE: 15m
+      REFRESH_TOKEN_LIFE: 7d
+      VITE_URL: http://127.0.0.1:3333
+      MAILTRAP_TOKEN: ${MAILTRAP_TOKEN:-}
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3333/').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 5s
+      timeout: 4s
+      retries: 15
+      start_period: 10s
+volumes:
+  mysql-data:

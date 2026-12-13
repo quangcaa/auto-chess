@@ -1,0 +1,9 @@
+{
+  "name": "auto-chess-local",
+  "private": true,
+  "scripts": {
+    "start": "node auto-chess-be/local/stack.cjs start",
+    "stop": "node auto-chess-be/local/stack.cjs stop",
+    "logs": "node auto-chess-be/local/stack.cjs logs"
+  }
+}
